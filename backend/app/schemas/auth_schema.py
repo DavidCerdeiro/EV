@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 class TokenRequest(BaseModel):
@@ -7,6 +9,7 @@ class TokenRequest(BaseModel):
     application: str
     token: str
     refresh_token: str | None = None
+    expires_at: datetime
 
 class TokenPayload(TokenRequest):
     pass

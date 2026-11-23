@@ -1,15 +1,19 @@
 import base64
 from fastapi import APIRouter, Depends, HTTPException
 import httpx
-from requests import Session
+from sqlalchemy.orm import Session
+from datetime import datetime, timedelta, timezone
+import urllib.parse
+
 from app.services.chat_service import response_to_user
 from app.schemas.chat_schema import ChatRequest, ChatResponse
 from fastapi.responses import RedirectResponse
-import urllib.parse
 from app.core.config import settings
 from app.schemas.auth_schema import TokenPayload
 from app.services.token_service import upsert_token
 from app.core.database import get_db
+from app.models.token import AppToken
+from app.tools.calendar_tools import check_google_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,7 +55,9 @@ async def google_callback(code: str = None,
     Handles the callback from Google's OAuth service.
 
     **Parameters:**
-    - **request**: An object containing the authorization code returned by Google after user authentication.
+    - **code**: The authorization code returned by Google after user authentication.
+    - **error**: An error message if the authorization fails.
+    - **db**: The database session.
     **Returns:**
     - None. The function processes the authorization code and stores the token in the database.
     """
@@ -80,11 +86,12 @@ async def google_callback(code: str = None,
     token = TokenPayload(
         application="google", 
         token=token_data.get("access_token"),
-        refresh_token=token_data.get("refresh_token")
+        refresh_token=token_data.get("refresh_token"),
+        expires_at = datetime.now(timezone.utc) + timedelta(seconds=int(token_data.get("expires_in", 0)))
     )
     upsert_token(db, token)
 
-    return {"message": "Autenticación completada con éxito. Ya puedes cerrar esta ventana."}
+    return RedirectResponse(url=f"{settings.FRONTEND_URL}?auth=success&provider=google")
 
 @router.get(
     "/spotify/login",
@@ -106,6 +113,7 @@ async def spotify():
         "redirect_uri": settings.SPOTIFY_REDIRECT_URI,
         "response_type": "code",
         "scope": "user-read-playback-state user-modify-playback-state user-read-currently-playing",
+        "show_dialog": "true"
         })
     return RedirectResponse(url="https://accounts.spotify.com/authorize?" + params,
                             )
@@ -123,7 +131,9 @@ async def spotify_callback(code: str = None,
     Handles the callback from Spotify's OAuth service.
 
     **Parameters:**
-    - **request**: An object containing the authorization code returned by Spotify after user authentication.
+    - **code**: The authorization code returned by Spotify after user authentication.
+    - **error**: An error message if the authorization fails.
+    - **db**: The database session.
     **Returns:**
     - None. The function processes the authorization code and stores the token in the database.
     """
@@ -157,12 +167,25 @@ async def spotify_callback(code: str = None,
         raise HTTPException(status_code=400, detail="Error al intercambiar el token con Spotify")
             
     token_data = response.json()
-    
+
+    print("SPOTIFY TOKEN DATA:", token_data)
+
     token = TokenPayload(
         application="spotify", 
         token=token_data.get("access_token"),
-        refresh_token=token_data.get("refresh_token")
+        refresh_token=token_data.get("refresh_token"),
+        expires_at = datetime.now(timezone.utc) + timedelta(seconds=int(token_data.get("expires_in", 0)))
     )
     upsert_token(db, token)
     
-    return {"message": "Autenticación completada con éxito. Ya puedes cerrar esta ventana."}
+    return RedirectResponse(url=f"{settings.FRONTEND_URL}?auth=success&provider=spotify")
+
+@router.get("/status")
+async def get_auth_status(db: Session = Depends(get_db)):
+    google_token = await check_google_token(db)
+    # Provisionally checking for Spotify token without validation, as Spotify token validation is not implemented yet.
+    spotify_token = db.query(AppToken).filter(AppToken.application == "spotify").first()
+    return {
+        "google": google_token is not None,
+        "spotify": spotify_token is not None,
+    }

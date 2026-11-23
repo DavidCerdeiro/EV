@@ -6,6 +6,8 @@ import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognitio
 import { LeftSidebar } from './domains/chatbot/layouts/LeftSidebar';
 import { RightSidebar } from './domains/chatbot/layouts/RightSidebar';
 import { InteractionCenter } from './domains/chatbot/layouts/InteractionCenter';
+import { useAuthCallbackToast } from './domains/configuration/hooks/useAuthCallbackToast';
+import { Toast } from './shared/components/Toast';
 
 export function App() {
   const { 
@@ -22,7 +24,8 @@ export function App() {
   const [spokenText, setSpokenText] = useState<string>('');
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
-
+  const { toast, dismissToast } = useAuthCallbackToast();
+  
   // Este useEffect "caza" las voces de alta calidad en cuanto Edge las descarga
   useEffect(() => {
     const updateVoices = () => {
@@ -169,6 +172,8 @@ export function App() {
         isConfigOpen={isConfigOpen} 
         onConfigToggle={toggleConfigModal} 
       />
+
+      <Toast toast={toast} onClose={dismissToast} />
     </div>
   );
 }
