@@ -36,7 +36,7 @@ async def google_oauth():
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": settings.GOOGLE_REDIRECT_URI,
         "response_type": "code",
-        "scope": "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.readonly",
+        "scope": "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.modify",
         "access_type": "offline",
         "prompt": "consent select_account",
         })

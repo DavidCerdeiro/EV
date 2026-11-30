@@ -13,8 +13,8 @@ weather_agent = create_agent(
 async def weather_node(state: dict):
     name = state.get("user_name", "Usuario")
     
-    dinamic_prompt = build_weather_prompt(name)
-    system_msg = SystemMessage(content=dinamic_prompt)
+    dynamic_prompt = build_weather_prompt(name)
+    system_msg = SystemMessage(content=dynamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]
     

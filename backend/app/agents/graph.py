@@ -8,6 +8,7 @@ from app.agents.router_agent import router_agent
 from app.agents.general_agent import general_node
 from app.agents.weather_agent import weather_node
 from app.agents.calendar_agent import calendar_node
+from app.agents.gmail_agent import gmail_node
 
 def trim_messages_node(state: dict):
     """Mantiene solo los últimos 12 mensajes en el estado global."""
@@ -34,6 +35,7 @@ workflow.add_node("trim_messages", trim_messages_node)
 workflow.add_node("weather_agent", weather_node)
 workflow.add_node("general_agent", general_node)
 workflow.add_node("calendar_agent", calendar_node)
+workflow.add_node("gmail_agent", gmail_node)
 
 workflow.add_edge(START, "trim_messages")
 
@@ -43,13 +45,15 @@ workflow.add_conditional_edges(
     {
         "weather_agent": "weather_agent",
         "general_agent": "general_agent",
-        "calendar_agent": "calendar_agent"
+        "calendar_agent": "calendar_agent",
+        "gmail_agent": "gmail_agent"
     }
 )
 
 workflow.add_edge("weather_agent", END)
 workflow.add_edge("general_agent", END)
 workflow.add_edge("calendar_agent", END)
+workflow.add_edge("gmail_agent", END)
 
 memory = MemorySaver()
 ev_graph = workflow.compile(checkpointer=memory)

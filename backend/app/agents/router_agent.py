@@ -5,11 +5,11 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_router_llm
 
 class Route(BaseModel):
-    next_agent: Literal["weather_agent", "general_agent", "calendar_agent"] = Field(
+    next_agent: Literal["weather_agent", "general_agent", "calendar_agent", "gmail_agent"] = Field(
         description="El agente encargado de resolver la petición del usuario."
     )
 
-async def router_agent(state: dict) -> Route:
+async def router_agent(state: dict) -> str:
     """
     Determina qué agente debe manejar la petición del usuario.
     """
@@ -20,6 +20,7 @@ async def router_agent(state: dict) -> Route:
     - 'weather_agent': Consultas sobre el clima, temperatura, pronósticos.
     - 'general_agent': Saludos, chistes, preguntas generales, o cualquier cosa que no encaje en los anteriores.
     - 'calendar_agent': Consultas y modificación de eventos del calendario del usuario.
+    - 'gmail_agent': Consultas de correos electrónicos y eliminar spam de la bandeja de entrada.
     """)
 
     messages = [system_prompt] + state["messages"]
