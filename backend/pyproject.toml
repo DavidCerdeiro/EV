@@ -19,5 +19,7 @@ dependencies = [
     "geopy",
     "num2words",
     "langgraph",
-    "langchain"
+    "langchain",
+    "pypdf",
+    "rapidfuzz"
 ]
