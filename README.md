@@ -62,8 +62,13 @@ Para que E.V. pueda acceder a tus servicios, necesitas rellenar el archivo `.env
     1. Ve a [Spotify for Developers](https://developer.spotify.com/dashboard) y crea una app.
     2. En *Redirect URIs*, añade `http://127.0.0.1:8000/callback` y pulsa "Add" y luego "Save". Copia el *Client ID* y *Client Secret*.
 -   **GitHub:**
-    1. Ve a [GitHub Developer Settings > Personal access tokens > Fine-grained tokens](https://github.com/settings/apps).
-    2. Genera un token nuevo con permisos para leer tus repositorios/issues. Pega el token (empieza por `github_pat_`) directamente como API Key en tu `.env`.
+    1. Ve a [GitHub Developer Settings > Personal access tokens > Fine-grained tokens](https://github.com/settings/personal-access-tokens) y haz clic en **Generate new token**.
+    2. En **Repository access**, elige los repositorios que quieres que E.V. pueda consultar (todos o solo los seleccionados).
+    3. En **Permissions > Repository permissions**, asigna los siguientes permisos:
+    - **Issues:** `Read and write` (para consultar y crear issues).
+    - **Pull requests:** `Read-only` (para listar y resumir PRs).
+    - **Metadata:** `Read-only` (se marca automáticamente).
+    4. Genera el token (empieza por `github_pat_`) y pégalo en tu archivo `.env` como `GITHUB_TOKEN=github_pat_...`.
 -   **Groq (LLM):**
     Crea una cuenta en [Groq Console](https://console.groq.com/) y genera una API Key para habilitar la inteligencia del asistente.
 
