@@ -1,6 +1,6 @@
 # 🕷️ Asistente E.V.
 
-![Status: Phase 3](https://img.shields.io/badge/Status-Phase_3_Completed-brightgreen)
+![Status: Phase 4](https://img.shields.io/badge/Status-Phase_4_Completed-brightgreen)
 ![React](https://img.shields.io/badge/Frontend-React_+_Vite-blue)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688)
 ![Docker](https://img.shields.io/badge/Infra-Docker-2496ED)
@@ -15,7 +15,7 @@
 E.V. (inspirado en la asistente de Spiderman en la película Brand New Day) es una aplicación web donde interactúas con un agente de IA mediante voz. Este repositorio contiene la arquitectura completa del proyecto estructurada en microservicios locales.
 
 ### 🚀 Estado Actual
-El proyecto acaba de completar la **Fase 3: Integración de Sentidos**. El usuario puede hablar con la asistente y esta le contestará. 
+El proyecto acaba de completar la **Fase 4:  Function Callings**. El usuario puede solicitar cualquiera de las acciones respecto a Google Workspace, GitHub y Spotify permitidas.
 
 ### 💻 Tecnologías Core
 -   **Frontend:** React con Vite.
@@ -62,8 +62,13 @@ Para que E.V. pueda acceder a tus servicios, necesitas rellenar el archivo `.env
     1. Ve a [Spotify for Developers](https://developer.spotify.com/dashboard) y crea una app.
     2. En *Redirect URIs*, añade `http://127.0.0.1:8000/callback` y pulsa "Add" y luego "Save". Copia el *Client ID* y *Client Secret*.
 -   **GitHub:**
-    1. Ve a [GitHub Developer Settings > Personal access tokens > Fine-grained tokens](https://github.com/settings/apps).
-    2. Genera un token nuevo con permisos para leer tus repositorios/issues. Pega el token (empieza por `github_pat_`) directamente como API Key en tu `.env`.
+    1. Ve a [GitHub Developer Settings > Personal access tokens > Fine-grained tokens](https://github.com/settings/personal-access-tokens) y haz clic en **Generate new token**.
+    2. En **Repository access**, elige los repositorios que quieres que E.V. pueda consultar (todos o solo los seleccionados).
+    3. En **Permissions > Repository permissions**, asigna los siguientes permisos:
+    - **Issues:** `Read and write` (para consultar y crear issues).
+    - **Pull requests:** `Read-only` (para listar y resumir PRs).
+    - **Metadata:** `Read-only` (se marca automáticamente).
+    4. Genera el token (empieza por `github_pat_`) y pégalo en tu archivo `.env` como `GITHUB_TOKEN=github_pat_...`.
 -   **Groq (LLM):**
     Crea una cuenta en [Groq Console](https://console.groq.com/) y genera una API Key para habilitar la inteligencia del asistente.
 
@@ -77,7 +82,7 @@ Para que E.V. pueda acceder a tus servicios, necesitas rellenar el archivo `.env
 -   [x] **Fase 1: Arquitectura Base.** Contenedores Docker, FastAPI, PostgreSQL (pgvector) y UI en React.
 -   [x] **Fase 2: Orquestación de IA.** Endpoints REST en FastAPI e integración de LangChain con Groq.
 -   [x] **Fase 3: Integración de Sentidos.** Transcripción y síntesis de voz en el cliente usando Web Speech API nativa en React.
--   [ ] **Fase 4: Function Calling.** Integración local segura mediante `.env` con Google Calendar, Drive, Gmail, GitHub, Spotify y Weather API.
+-   [x] **Fase 4: Function Calling.** Integración local segura mediante `.env` con Google Calendar, Drive, Gmail, GitHub, Spotify y Weather API.
 -   [ ] **Fase 5: Persistencia.** Memoria semántica relacional y búsqueda vectorial para módulo de notas usando pgvector.
 
 ---
@@ -87,7 +92,7 @@ Para que E.V. pueda acceder a tus servicios, necesitas rellenar el archivo `.env
 E.V. (inspired by Spider-Man's assistant in the Brand New Day storyline) is a web application where you interact with an AI agent acting as your personal assistant via voice commands. This repository contains the full project architecture built on local microservices.
 
 ### 🚀 Current Status
-The project has just completed **Phase 3: Sensory Integration**. The user can talk with the agent and it will respond. 
+The project has just completed **Phase 4:  Function Calling**. The user can request any of the Google Workspace, GitHub and Spotify avalaible actions.
 
 ### 💻 Core Technologies
 -   **Frontend:** React with Vite.
@@ -149,5 +154,5 @@ For E.V. to access your services, you must fill the `.env` file with your own cr
 -   [x] **Phase 1: Base Architecture.** Docker containers, FastAPI, PostgreSQL (pgvector), and React UI.
 -   [x] **Phase 2: AI Orchestration.** FastAPI REST endpoints and LangChain integration with Groq.
 -   [x] **Phase 3: Sensory Integration.** Client-side voice transcription and synthesis using the native Web Speech API in React.
--   [ ] **Phase 4: Function Calling.** Secure local integrations (via `.env`) with Google Calendar, Drive, Gmail, GitHub, Spotify, and Weather API.
+-   [x] **Phase 4: Function Calling.** Secure local integrations (via `.env`) with Google Calendar, Drive, Gmail, GitHub, Spotify, and Weather API.
 -   [ ] **Phase 5: Persistence.** Relational semantic memory and vector search for the notes module using pgvector.

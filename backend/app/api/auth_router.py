@@ -138,7 +138,7 @@ async def spotify_callback(code: str = None,
     - None. The function processes the authorization code and stores the token in the database.
     """
     if error:
-            raise HTTPException(status_code=400, detail=f"Acceso denegado: {error}")
+        raise HTTPException(status_code=400, detail=f"Acceso denegado: {error}")
         
     if not code:
         raise HTTPException(status_code=400, detail="No se recibió el código de autorización")
@@ -167,8 +167,6 @@ async def spotify_callback(code: str = None,
         raise HTTPException(status_code=400, detail="Error al intercambiar el token con Spotify")
             
     token_data = response.json()
-
-    print("SPOTIFY TOKEN DATA:", token_data)
 
     token = TokenPayload(
         application="spotify", 
