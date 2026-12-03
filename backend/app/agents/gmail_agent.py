@@ -4,6 +4,7 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_assistant_llm
 from app.prompts.gmail_prompt import build_gmail_prompt
 from app.tools.gmail_tools import GMAIL_TOOLS
+from app.utils.timezone import DEFAULT_TIMEZONE
 
 gmail_agent = create_agent(
     model=get_assistant_llm(),
@@ -11,7 +12,11 @@ gmail_agent = create_agent(
 )
 
 async def gmail_node(state: dict):
-    dynamic_prompt = build_gmail_prompt(state["user_name"])
+    name = state.get("user_name", "Usuario")
+    user_timezone = state.get("user_timezone", DEFAULT_TIMEZONE)
+    
+    dynamic_prompt = build_gmail_prompt(name, user_timezone)
+    
     system_msg = SystemMessage(content=dynamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]

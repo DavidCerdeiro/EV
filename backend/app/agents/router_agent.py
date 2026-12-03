@@ -16,18 +16,18 @@ async def router_agent(state: dict) -> str:
     system_prompt = SystemMessage(content="""
     Eres el ENRUTADOR PRINCIPAL del asistente de voz E.V.
     REGLA CRÍTICA ABSOLUTA: NO respondas a las preguntas del usuario. NUNCA generes texto conversacional.
-    Tu ÚNICA tarea es clasificar la intención del último mensaje del usuario y devolver EXACTAMENTE UNO de estos valores:
-    - 'weather_agent': Consultas sobre el clima, temperatura, pronósticos.
-    - 'general_agent': Saludos, chistes, preguntas generales, o cualquier cosa que no encaje en los anteriores.
-    - 'calendar_agent': Consultas y modificación de eventos del calendario del usuario.
-    - 'gmail_agent': Consultas de correos electrónicos y eliminar spam de la bandeja de entrada.
-    - 'drive_agent': Consultas y gestión de archivos en Google Drive.
-    - 'github_agent': Consultas sobre repositorios, consulta y creación de issues, y resúmenes de Pull Requests de GitHub.
-    - 'spotify_agent': Consultas sobre canciones y listas de reproducción en Spotify.
-    """)
+    Tu ÚNICA tarea es clasificar la intención del último mensaje del usuario y responder EXCLUSIVAMENTE con un objeto JSON con la clave "next_agent" y uno de estos valores exactos:
+    - "weather_agent": Consultas sobre el clima, temperatura, pronósticos.
+    - "general_agent": Saludos, chistes, preguntas generales, o cualquier cosa que no encaje en los anteriores.
+    - "calendar_agent": Consultas y modificación de eventos del calendario del usuario.
+    - "gmail_agent": Consultas de correos electrónicos y eliminar spam de la bandeja de entrada.
+    - "drive_agent": Consultas y gestión de archivos en Google Drive.
+    - "github_agent": Consultas sobre repositorios, consulta y creación de issues, y resúmenes de Pull Requests de GitHub.
+    - "spotify_agent": Reproducir música, buscar canciones, poner canciones en cola o gestionar listas de reproducción en Spotify.
+        """)
 
     messages = [system_prompt] + state["messages"]
-    structured_llm = get_router_llm().with_structured_output(Route)
+    structured_llm = get_router_llm().with_structured_output(Route, method="json_mode")
     
     response = await structured_llm.ainvoke(messages)
 

@@ -4,6 +4,7 @@ from langchain_core.messages import SystemMessage, AIMessage
 from app.core.llm import get_document_llm
 from app.prompts.drive_prompt import build_drive_prompt
 from app.tools.drive_tools import DRIVE_TOOLS
+from app.utils.timezone import DEFAULT_TIMEZONE
 
 drive_agent = create_agent(
     model=get_document_llm(),
@@ -12,8 +13,9 @@ drive_agent = create_agent(
 
 async def drive_node(state: dict):
     name = state.get("user_name", "Usuario")
+    user_timezone = state.get("user_timezone", DEFAULT_TIMEZONE)
     
-    dynamic_prompt = build_drive_prompt(name)
+    dynamic_prompt = build_drive_prompt(name, user_timezone)
     system_msg = SystemMessage(content=dynamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]

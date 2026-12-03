@@ -17,11 +17,11 @@ def compose_prompt(user_name: str, *specific_parts: str) -> str:
     contexto_usuario = f"El usuario se llama {user_name}. Háblale por su nombre de vez en cuando de forma natural."
     return "\n\n".join([VOICE_RULES, contexto_usuario, *specific_parts])
 
-def build_next_days_table() -> str:
+def build_next_days_table(user_timezone: ZoneInfo) -> str:
 
     DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
-    now = datetime.now(ZoneInfo("Europe/Madrid"))
+    now = datetime.now(user_timezone)
     proximos_dias = []
     for i in range(14):
         d = now + timedelta(days=i)
@@ -36,10 +36,10 @@ def build_next_days_table() -> str:
 
     return "\n".join(proximos_dias)
 
-def build_previous_days_table() -> str:
+def build_previous_days_table(user_timezone: ZoneInfo) -> str:
     DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
-    now = datetime.now(ZoneInfo("Europe/Madrid"))
+    now = datetime.now(user_timezone)
     dias_anteriores = []
     for i in range(0, 8):
         d = now - timedelta(days=i)

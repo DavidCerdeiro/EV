@@ -21,5 +21,6 @@ dependencies = [
     "langgraph",
     "langchain",
     "pypdf",
-    "rapidfuzz"
+    "rapidfuzz",
+    "tzdata"
 ]
