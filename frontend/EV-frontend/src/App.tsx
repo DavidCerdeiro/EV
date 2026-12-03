@@ -58,9 +58,14 @@ export function App() {
       setChatPhase(CHAT_PHASES.THINKING);
       setAiResponse('');
       
+      const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
       const response = await fetch('http://127.0.0.1:8000/chat/response', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Timezone': userTimezone,
+        },
         body: JSON.stringify({ user_message: userText }),
       });
 

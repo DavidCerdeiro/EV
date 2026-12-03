@@ -4,6 +4,7 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_assistant_llm
 from app.prompts.calendar_prompt import build_calendar_prompt
 from app.tools.calendar_tools import CALENDAR_TOOLS
+from app.utils.timezone import DEFAULT_TIMEZONE
 
 calendar_agent = create_agent(
     model=get_assistant_llm(),
@@ -11,7 +12,10 @@ calendar_agent = create_agent(
 )
 
 async def calendar_node(state: dict):
-    dinamic_prompt = build_calendar_prompt(state["user_name"])
+    user_name = state.get("user_name", "Usuario")
+    user_timezone = state.get("user_timezone", DEFAULT_TIMEZONE)
+
+    dinamic_prompt = build_calendar_prompt(user_name, user_timezone)
     system_msg = SystemMessage(content=dinamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]

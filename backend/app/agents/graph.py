@@ -31,6 +31,7 @@ def trim_messages_node(state: dict):
 class AgentState(TypedDict):
     messages: Annotated[list, add_messages]
     user_name: str
+    user_timezone: str
 
 workflow = StateGraph(AgentState)
 

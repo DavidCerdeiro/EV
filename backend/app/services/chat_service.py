@@ -6,7 +6,7 @@ from app.utils.tts_sanitizer import sanitize_for_tts
 from app.agents.graph import ev_graph
 from app.models.user import User
 
-async def response_to_user(user_message: str, db: Session) -> ChatResponse:
+async def response_to_user(user_message: str, db: Session, user_timezone: str) -> ChatResponse:
     db_user = db.query(User).first()
 
     user_name = db_user.name if db_user else "Usuario"
@@ -14,9 +14,8 @@ async def response_to_user(user_message: str, db: Session) -> ChatResponse:
     config = {"configurable": {"thread_id": "ev_local_session"}}
     try:
         result = await ev_graph.ainvoke(
-            {"messages": [("human", user_message)], "user_name": user_name}, 
-            config=config
-        )
+            {"messages": [("human", user_message)], "user_name": user_name, "user_timezone": user_timezone}, 
+            config=config        )
         
         raw_answer = result["messages"][-1].content
 

@@ -4,6 +4,7 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_assistant_llm
 from app.prompts.github_prompt import build_github_prompt
 from app.tools.github_tools import GITHUB_TOOLS
+from app.utils.timezone import DEFAULT_TIMEZONE
 
 
 github_agent = create_agent(
@@ -13,8 +14,9 @@ github_agent = create_agent(
 
 async def github_node(state: dict):
     name = state.get("user_name", "Usuario")
+    user_timezone = state.get("user_timezone", DEFAULT_TIMEZONE)
     
-    dynamic_prompt = build_github_prompt(name)
+    dynamic_prompt = build_github_prompt(name, user_timezone)
     system_msg = SystemMessage(content=dynamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]

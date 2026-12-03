@@ -4,6 +4,7 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_assistant_llm
 from app.prompts.weather_prompt import build_weather_prompt
 from app.tools.weather_tools import WEATHER_TOOLS
+from app.utils.timezone import DEFAULT_TIMEZONE
 
 weather_agent = create_agent(
     model=get_assistant_llm(),
@@ -12,8 +13,9 @@ weather_agent = create_agent(
 
 async def weather_node(state: dict):
     name = state.get("user_name", "Usuario")
+    user_timezone = state.get("user_timezone", DEFAULT_TIMEZONE)
     
-    dynamic_prompt = build_weather_prompt(name)
+    dynamic_prompt = build_weather_prompt(name, user_timezone)
     system_msg = SystemMessage(content=dynamic_prompt)
     
     messages_for_agent = [system_msg] + state["messages"]
