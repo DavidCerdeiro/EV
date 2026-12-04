@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import 'regenerator-runtime/runtime';
 import { MIC_STATES, type MicState } from './domains/chatbot/components/MicrophoneButton/types';
 import { CHAT_PHASES, type ChatPhase } from './domains/chatbot/components/ChatMessage/types';
@@ -25,7 +25,9 @@ export function App() {
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const { toast, dismissToast } = useAuthCallbackToast();
-  
+  const SILENCE_TIMEOUT_MS = 2000; // 2 segundos de margen para pensar
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Este useEffect "caza" las voces de alta calidad en cuanto Edge las descarga
   useEffect(() => {
     const updateVoices = () => {
@@ -37,19 +39,39 @@ export function App() {
     window.speechSynthesis.onvoiceschanged = updateVoices; // Evento clave que avisa cuando llegan las de Azure
   }, []);
 
+  // Temporizador de inactividad (debounce)
   useEffect(() => {
-    if (listening) {
-      setMicState(MIC_STATES.LISTENING);
-      setChatPhase(CHAT_PHASES.LISTENING);
-    } else if (!listening && transcript) {
-      // Si se apagó y hay transcripción, enviamos al backend
-      setMicState(MIC_STATES.IA_SPEAKING);
-      sendUserRequest(transcript);
-    } else if (!listening && !transcript && chatPhase === CHAT_PHASES.LISTENING) {
-      // Si se apagó pero no se detectó voz, volvemos a reposo
-      setMicState(MIC_STATES.READY);
-      setChatPhase(CHAT_PHASES.IDLE);
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
     }
+
+    // Solo iniciamos la cuenta atrás si está escuchando Y el usuario ya empezó a hablar
+    if (listening && transcript.trim().length > 0) {
+      silenceTimerRef.current = setTimeout(() => {
+        SpeechRecognition.stopListening();
+      }, SILENCE_TIMEOUT_MS);
+    }
+
+    return () => {
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+      }
+    };
+    }, [transcript, listening]);
+
+  useEffect(() => {
+  if (listening) {
+    setMicState(MIC_STATES.LISTENING);
+    setChatPhase(CHAT_PHASES.LISTENING);
+  } else if (!listening && transcript.trim()) {
+    // Si se apagó y hay texto real, enviamos al backend
+    setMicState(MIC_STATES.IA_SPEAKING);
+    sendUserRequest(transcript.trim());
+  } else if (!listening && !transcript.trim() && chatPhase === CHAT_PHASES.LISTENING) {
+    // Si se apagó pero no se detectó voz, volvemos a reposo
+    setMicState(MIC_STATES.READY);
+    setChatPhase(CHAT_PHASES.IDLE);
+  }
   }, [listening]);
 
   // 2. Función dinámica para enviar el texto transcrito
@@ -144,8 +166,11 @@ export function App() {
       resetTranscript(); 
       setAiResponse('');
       setSpokenText('');
-      SpeechRecognition.startListening({ continuous: false, language: 'es-ES' });
+      SpeechRecognition.startListening({ continuous: true, language: 'es-ES' });
     } else {
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+      }
       SpeechRecognition.stopListening(); // Apagar el micro dispara el useEffect
     }
   };
