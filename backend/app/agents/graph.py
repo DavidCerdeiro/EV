@@ -2,7 +2,6 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from typing import TypedDict, Annotated
 from langchain_core.messages import RemoveMessage
-from langgraph.checkpoint.memory import MemorySaver
 
 from app.agents.router_agent import router_agent
 from app.agents.general_agent import general_node
@@ -68,5 +67,5 @@ workflow.add_edge("drive_agent", END)
 workflow.add_edge("github_agent", END)
 workflow.add_edge("spotify_agent", END)
 
-memory = MemorySaver()
-ev_graph = workflow.compile(checkpointer=memory)
+def get_compiled_graph(checkpointer):
+    return workflow.compile(checkpointer=checkpointer)
