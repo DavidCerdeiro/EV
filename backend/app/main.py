@@ -1,18 +1,36 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from psycopg_pool import AsyncConnectionPool
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from app.api import chat_router, auth_router, user_router
 from app.core.config import settings
 from app.core.database import engine, Base
-import langchain
+from app.agents.graph import get_compiled_graph
 
 # Lifespan event to create database tables on startup
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    from app.models import token
+    # 1. Tus tablas actuales de SQLAlchemy (AppToken, etc.)
     Base.metadata.create_all(bind=engine)
-    yield
+
+    # 2. Pool asíncrono y tablas de checkpoints de LangGraph
+    db_uri = (
+        f"postgresql://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}"
+        f"@db_ev:5432/{settings.POSTGRES_DB}"
+    )
+
+    async with AsyncConnectionPool(
+        conninfo=db_uri,
+        max_size=10,
+        kwargs={"autocommit": True, "prepare_threshold": 0},
+    ) as pool:
+        checkpointer = AsyncPostgresSaver(pool)
+        await checkpointer.setup()
+
+        app.state.ev_graph = get_compiled_graph(checkpointer)
+        yield
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

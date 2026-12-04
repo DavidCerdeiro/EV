@@ -22,5 +22,7 @@ dependencies = [
     "langchain",
     "pypdf",
     "rapidfuzz",
-    "tzdata"
+    "tzdata",
+    "langgraph-checkpoint-postgres",
+    "psycopg[binary,pool]"
 ]

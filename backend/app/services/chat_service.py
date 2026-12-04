@@ -3,10 +3,9 @@ import groq
 
 from app.schemas.chat_schema import ChatResponse
 from app.utils.tts_sanitizer import sanitize_for_tts
-from app.agents.graph import ev_graph
 from app.models.user import User
 
-async def response_to_user(user_message: str, db: Session, user_timezone: str) -> ChatResponse:
+async def response_to_user(user_message: str, db: Session, ev_graph, user_timezone: str) -> ChatResponse:
     db_user = db.query(User).first()
 
     user_name = db_user.name if db_user else "Usuario"
