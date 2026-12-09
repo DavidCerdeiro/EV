@@ -3,19 +3,30 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg_pool import AsyncConnectionPool
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from sqlalchemy import text
+from fastembed import TextEmbedding
 
 from app.api import chat_router, auth_router, user_router
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.agents.graph import get_compiled_graph
-
+from app.models.note_embedding import NoteEmbedding
 # Lifespan event to create database tables on startup
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. Tus tablas actuales de SQLAlchemy (AppToken, etc.)
+    # 0. Habilitar extensión pgvector antes de crear tablas
+    with engine.begin() as conn:
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+
+    # 1. Tus tablas actuales de SQLAlchemy (AppToken, Note, etc.)
     Base.metadata.create_all(bind=engine)
 
-    # 2. Pool asíncrono y tablas de checkpoints de LangGraph
+    # 2. Precargar modelo de embeddings en memoria (evita cold-start)
+    app.state.embedding_model = TextEmbedding(
+        model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    )
+
+    # 3. Pool asíncrono y tablas de checkpoints de LangGraph
     db_uri = (
         f"postgresql://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}"
         f"@db_ev:5432/{settings.POSTGRES_DB}"
