@@ -5,7 +5,7 @@ from langchain_core.messages import SystemMessage
 from app.core.llm import get_router_llm
 
 class Route(BaseModel):
-    next_agent: Literal["weather_agent", "general_agent", "calendar_agent", "gmail_agent", "drive_agent", "github_agent", "spotify_agent"] = Field(
+    next_agent: Literal["weather_agent", "general_agent", "calendar_agent", "gmail_agent", "drive_agent", "github_agent", "spotify_agent", "note_agent"] = Field(
         description="El agente encargado de resolver la petición del usuario."
     )
 
@@ -24,6 +24,7 @@ async def router_agent(state: dict) -> str:
     - "drive_agent": Consultas y gestión de archivos en Google Drive.
     - "github_agent": Consultas sobre repositorios, consulta y creación de issues, y resúmenes de Pull Requests de GitHub.
     - "spotify_agent": Reproducir música, buscar canciones, poner canciones en cola o gestionar listas de reproducción en Spotify.
+    - "note_agent": Guardar apuntes, recordatorios personales o información técnica ("apunta", "guarda esto", "toma nota"), y buscar o recordar información personal o apuntes guardados previamente por el usuario.
         """)
 
     messages = [system_prompt] + state["messages"]

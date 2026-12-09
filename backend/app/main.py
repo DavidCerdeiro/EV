@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.services.vector_service import init_vector_service
 from psycopg_pool import AsyncConnectionPool
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy import text
@@ -21,10 +22,8 @@ async def lifespan(app: FastAPI):
     # 1. Tus tablas actuales de SQLAlchemy (AppToken, Note, etc.)
     Base.metadata.create_all(bind=engine)
 
-    # 2. Precargar modelo de embeddings en memoria (evita cold-start)
-    app.state.embedding_model = TextEmbedding(
-        model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    )
+    # 2. Inicializar el servicio de vectores y guardarlo en el estado de la aplicación
+    app.state.vector_service = init_vector_service()
 
     # 3. Pool asíncrono y tablas de checkpoints de LangGraph
     db_uri = (

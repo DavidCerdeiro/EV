@@ -46,3 +46,19 @@ class VectorPipelineService:
             .all()
         )
         return results
+
+_vector_service: VectorPipelineService | None = None
+
+def init_vector_service(
+    model_name: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+) -> VectorPipelineService:
+    global _vector_service
+    if _vector_service is None:
+        model = TextEmbedding(model_name=model_name)
+        _vector_service = VectorPipelineService(model)
+    return _vector_service
+
+def get_vector_service() -> VectorPipelineService:
+    if _vector_service is None:
+        return init_vector_service()
+    return _vector_service
